@@ -1,0 +1,88 @@
+import { Table, Pagination } from 'react-bootstrap';
+import { Loader } from '../../../utils/tools';
+import moment from 'moment';
+
+const PaginateComponent = ({
+  articles,
+  goToEdit,
+  goToPrevPage,
+  goToNextPage,
+  handleStatusChange,
+  handleShow,
+}) => {
+  return (
+    <>
+      {articles && articles.docs ? (
+        <>
+          <Table striped bordered hover>
+            <thead>
+              <tr>
+                <th>Створено</th>
+                <th>Заголовок</th>
+                <th>Рейтинг</th>
+              </tr>
+            </thead>
+            <tbody>
+              {articles.docs.map((item) => (
+                <tr key={item._id}>
+                  <td>{moment(item.date).format('DD.MM.YYYY')}</td>
+                  <td>{item.title}</td>
+                  <td>{item.score}</td>
+                  <td
+                    className="action_btn remove_btn"
+                    onClick={() => handleShow(item._id)}
+                  >
+                    Видалити
+                  </td>
+                  <td
+                    className="action_btn edit_btn"
+                    onClick={() => goToEdit(item._id)}
+                  >
+                    Редагувати
+                  </td>
+                  <td
+                    className="action_btn status_btn"
+                    onClick={() => handleStatusChange(item.status, item._id)}
+                  >
+                    {item.status === 'draft' ? 'Проект' : 'Опублікований'}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </Table>
+          <Pagination>
+            {articles.hasPrevPage ? (
+              <>
+                <Pagination.Prev
+                  onClick={() => goToPrevPage(articles.prevPage)}
+                />
+                <Pagination.Item
+                  onClick={() => goToPrevPage(articles.prevPage)}
+                >
+                  {articles.prevPage}
+                </Pagination.Item>
+              </>
+            ) : null}
+            <Pagination.Item active>{articles.page}</Pagination.Item>
+            {articles.hasNextPage ? (
+              <>
+                <Pagination.Item
+                  onClick={() => goToNextPage(articles.nextPage)}
+                >
+                  {articles.nextPage}
+                </Pagination.Item>
+                <Pagination.Next
+                  onClick={() => goToNextPage(articles.nextPage)}
+                />
+              </>
+            ) : null}
+          </Pagination>
+        </>
+      ) : (
+        <Loader />
+      )}
+    </>
+  );
+};
+
+export default PaginateComponent;
